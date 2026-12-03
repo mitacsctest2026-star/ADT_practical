@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADT Solutions — File Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--muted:#93a4bd;--text:#eef4ff;--line:#26344d;--accent:#72a7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1020,#111b30);color:var(--text);font:15px/1.5 system-ui,Segoe UI,Arial}
+header{padding:32px max(22px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:30px}.sub{color:var(--muted)}
+main{max-width:1120px;margin:24px auto;padding:0 20px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)}
+button,.btn{border:1px solid #38527b;background:#1b2c49;color:var(--text);padding:10px 14px;border-radius:9px;text-decoration:none;cursor:pointer;font-weight:600}
+button:hover,.btn:hover{background:#263e65}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 5px}.card p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.small{font-size:12px;padding:8px 10px}
+#detail{display:none;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+#detailHead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.file{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line)}
+.file a{color:#a9c8ff;text-decoration:none}.file a:hover{text-decoration:underline}
+.muted{color:var(--muted);font-size:13px}
+footer{max-width:1120px;margin:30px auto;padding:0 20px 35px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>📁 ADT Solutions</h1><div class="sub">Browse slip folders, open files, or download a complete folder as a ZIP.</div></header>
+<main>
+<div class="toolbar">
+<input id="search" placeholder="Search folders or files…" oninput="render()">
+<button onclick="downloadAll()">Download all slips (ZIP)</button>
+</div>
+<div id="folders" class="grid"></div>
+<section id="detail">
+<div id="detailHead"><div><h2 id="folderTitle" style="margin:0"></h2><div id="folderInfo" class="muted"></div></div><div class="actions"><a id="folderZip" class="btn" href="#">⬇ Download folder ZIP</a><button onclick="closeFolder()">Close</button></div></div>
+<div id="fileList" style="margin-top:14px"></div>
+</section>
+</main>
+<footer>Extracted package · Files are available in their original folders. Open this index.html locally in your browser.</footer>
+<script>
+const folders = [{"name": "Slip01", "files": [{"name": "q1.cypher", "path": "Slip01/q1.cypher", "size": 1186}, {"name": "q2.js", "path": "Slip01/q2.js", "size": 741}, {"name": "q3.sql", "path": "Slip01/q3.sql", "size": 1226}], "zip": "Slip01_Download.zip"}, {"name": "Slip02", "files": [{"name": "q1.cypher", "path": "Slip02/q1.cypher", "size": 1391}, {"name": "q2.js", "path": "Slip02/q2.js", "size": 716}, {"name": "q3.sql", "path": "Slip02/q3.sql", "size": 1311}], "zip": "Slip02_Download.zip"}, {"name": "Slip03", "files": [{"name": "q1.cypher", "path": "Slip03/q1.cypher", "size": 1278}, {"name": "q2.js", "path": "Slip03/q2.js", "size": 1322}, {"name": "q3.sql", "path": "Slip03/q3.sql", "size": 929}], "zip": "Slip03_Download.zip"}, {"name": "Slip04", "files": [{"name": "q1.cypher", "path": "Slip04/q1.cypher", "size": 1322}, {"name": "q2.js", "path": "Slip04/q2.js", "size": 1562}, {"name": "q3.sql", "path": "Slip04/q3.sql", "size": 1239}], "zip": "Slip04_Download.zip"}, {"name": "Slip05", "files": [{"name": "q1.cypher", "path": "Slip05/q1.cypher", "size": 1336}, {"name": "q2.js", "path": "Slip05/q2.js", "size": 710}, {"name": "q3.sql", "path": "Slip05/q3.sql", "size": 1086}], "zip": "Slip05_Download.zip"}, {"name": "Slip06", "files": [{"name": "q1.cypher", "path": "Slip06/q1.cypher", "size": 1109}, {"name": "q2.js", "path": "Slip06/q2.js", "size": 717}, {"name": "q3.sql", "path": "Slip06/q3.sql", "size": 1092}], "zip": "Slip06_Download.zip"}, {"name": "Slip07", "files": [{"name": "q1.cypher", "path": "Slip07/q1.cypher", "size": 1229}, {"name": "q2.js", "path": "Slip07/q2.js", "size": 641}, {"name": "q3.sql", "path": "Slip07/q3.sql", "size": 967}], "zip": "Slip07_Download.zip"}, {"name": "Slip08", "files": [{"name": "q1.cypher", "path": "Slip08/q1.cypher", "size": 1161}, {"name": "q2.js", "path": "Slip08/q2.js", "size": 548}, {"name": "q3.sql", "path": "Slip08/q3.sql", "size": 1232}], "zip": "Slip08_Download.zip"}, {"name": "Slip09", "files": [{"name": "q1.cypher", "path": "Slip09/q1.cypher", "size": 1204}, {"name": "q2.js", "path": "Slip09/q2.js", "size": 710}, {"name": "q3.sql", "path": "Slip09/q3.sql", "size": 1680}], "zip": "Slip09_Download.zip"}, {"name": "Slip10", "files": [{"name": "q1.cypher", "path": "Slip10/q1.cypher", "size": 1344}, {"name": "q2.js", "path": "Slip10/q2.js", "size": 711}, {"name": "q3.sql", "path": "Slip10/q3.sql", "size": 995}], "zip": "Slip10_Download.zip"}, {"name": "Slip11", "files": [{"name": "q1.cypher", "path": "Slip11/q1.cypher", "size": 1246}, {"name": "q2.js", "path": "Slip11/q2.js", "size": 802}, {"name": "q3.sql", "path": "Slip11/q3.sql", "size": 1350}], "zip": "Slip11_Download.zip"}, {"name": "Slip12", "files": [{"name": "q1.sql", "path": "Slip12/q1.sql", "size": 979}, {"name": "q2.js", "path": "Slip12/q2.js", "size": 1563}, {"name": "q3.cypher", "path": "Slip12/q3.cypher", "size": 646}], "zip": "Slip12_Download.zip"}, {"name": "Slip13", "files": [{"name": "q1.sql", "path": "Slip13/q1.sql", "size": 1013}, {"name": "q2.js", "path": "Slip13/q2.js", "size": 1323}, {"name": "q3.cypher", "path": "Slip13/q3.cypher", "size": 933}], "zip": "Slip13_Download.zip"}, {"name": "Slip14", "files": [{"name": "q1.sql", "path": "Slip14/q1.sql", "size": 1082}, {"name": "q2.js", "path": "Slip14/q2.js", "size": 717}, {"name": "q3.cypher", "path": "Slip14/q3.cypher", "size": 643}], "zip": "Slip14_Download.zip"}, {"name": "Slip15", "files": [{"name": "q1.sql", "path": "Slip15/q1.sql", "size": 1132}, {"name": "q2.js", "path": "Slip15/q2.js", "size": 742}, {"name": "q3.cypher", "path": "Slip15/q3.cypher", "size": 936}], "zip": "Slip15_Download.zip"}, {"name": "Slip16", "files": [{"name": "q1.sql", "path": "Slip16/q1.sql", "size": 1216}, {"name": "q2.js", "path": "Slip16/q2.js", "size": 711}, {"name": "q3.cypher", "path": "Slip16/q3.cypher", "size": 499}], "zip": "Slip16_Download.zip"}, {"name": "Slip17", "files": [{"name": "q1.sql", "path": "Slip17/q1.sql", "size": 1304}, {"name": "q2.js", "path": "Slip17/q2.js", "size": 711}, {"name": "q3.cypher", "path": "Slip17/q3.cypher", "size": 618}], "zip": "Slip17_Download.zip"}, {"name": "Slip18", "files": [{"name": "q1.sql", "path": "Slip18/q1.sql", "size": 1158}, {"name": "q2.js", "path": "Slip18/q2.js", "size": 549}, {"name": "q3.cypher", "path": "Slip18/q3.cypher", "size": 634}], "zip": "Slip18_Download.zip"}, {"name": "Slip19", "files": [{"name": "q1.sql", "path": "Slip19/q1.sql", "size": 1102}, {"name": "q2.js", "path": "Slip19/q2.js", "size": 642}, {"name": "q3.cypher", "path": "Slip19/q3.cypher", "size": 565}], "zip": "Slip19_Download.zip"}, {"name": "Slip20", "files": [{"name": "q1.sql", "path": "Slip20/q1.sql", "size": 1015}, {"name": "q2.js", "path": "Slip20/q2.js", "size": 718}, {"name": "q3.cypher", "path": "Slip20/q3.cypher", "size": 642}], "zip": "Slip20_Download.zip"}, {"name": "Slip21", "files": [{"name": "q1.cypher", "path": "Slip21/q1.cypher", "size": 1129}, {"name": "q2.js", "path": "Slip21/q2.js", "size": 717}, {"name": "q3.sql", "path": "Slip21/q3.sql", "size": 1312}], "zip": "Slip21_Download.zip"}, {"name": "Slip22", "files": [{"name": "q1.cypher", "path": "Slip22/q1.cypher", "size": 1161}, {"name": "q2.js", "path": "Slip22/q2.js", "size": 1323}, {"name": "q3.sql", "path": "Slip22/q3.sql", "size": 930}], "zip": "Slip22_Download.zip"}, {"name": "Slip23", "files": [{"name": "q1.cypher", "path": "Slip23/q1.cypher", "size": 1323}, {"name": "q2.js", "path": "Slip23/q2.js", "size": 1563}, {"name": "q3.sql", "path": "Slip23/q3.sql", "size": 1240}], "zip": "Slip23_Download.zip"}, {"name": "Slip24", "files": [{"name": "q1.cypher", "path": "Slip24/q1.cypher", "size": 1413}, {"name": "q2.js", "path": "Slip24/q2.js", "size": 711}, {"name": "q3.sql", "path": "Slip24/q3.sql", "size": 1087}], "zip": "Slip24_Download.zip"}, {"name": "Slip25", "files": [{"name": "q1.cypher", "path": "Slip25/q1.cypher", "size": 1295}, {"name": "q2.js", "path": "Slip25/q2.js", "size": 717}, {"name": "q3.sql", "path": "Slip25/q3.sql", "size": 1312}], "zip": "Slip25_Download.zip"}];
+const base = "./ADT_Solutions";
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const host=document.getElementById('folders');host.innerHTML='';
+ folders.filter(x=>(x.name+' '+x.files.map(f=>f.name).join(' ')).toLowerCase().includes(q)).forEach(x=>{
+  const c=document.createElement('article');c.className='card';
+  c.innerHTML=`<h3>📂 ${esc(x.name)}</h3><p>${x.files.length} files · ${x.files.map(f=>f.name).join(', ')}</p><div class="actions"><button class="small" onclick="openFolder('${x.name}')">Open folder</button><a class="btn small" href="${base}${encodeURIComponent(x.zip)}" download>⬇ Download ZIP</a></div>`;
+  host.appendChild(c);
+ });
+}
+function openFolder(name){
+ const x=folders.find(f=>f.name===name);if(!x)return;
+ document.getElementById('detail').style.display='block';
+ document.getElementById('folderTitle').textContent='📂 '+x.name;
+ document.getElementById('folderInfo').textContent=x.files.length+' files';
+ document.getElementById('folderZip').href=base+encodeURIComponent(x.zip);
+ const list=document.getElementById('fileList');list.innerHTML='';
+ x.files.forEach(f=>{
+  const row=document.createElement('div');row.className='file';
+  row.innerHTML=`<div>📄 <a href="${base+f.path.split('/').map(encodeURIComponent).join('/')}" target="_blank">${esc(f.name)}</a><div class="muted">${f.size.toLocaleString()} bytes</div></div><a class="btn small" download href="${base+f.path.split('/').map(encodeURIComponent).join('/')}">Download</a>`;
+  list.appendChild(row);
+ });
+ document.getElementById('detail').scrollIntoView({behavior:'smooth'});
+}
+function closeFolder(){document.getElementById('detail').style.display='none';}
+function downloadAll(){location.href='ADT_Solutions_All.zip';}
+render();
+</script>
+</body></html>
